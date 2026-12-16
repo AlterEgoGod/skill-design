@@ -22,6 +22,8 @@ def main():
     target = base / ('.agents' if a.agent == 'codex' else '.claude') / 'skills' / 'skill-design'
     if target.exists():
         p.error('Destination exists. Back up and update it explicitly; no files overwritten.')
+    if source in target.parents or source in target.resolve().parents:
+        p.error('Cannot install inside the source skill. Choose an external project with --project.')
     if a.instructions and a.scope != 'project':
         p.error('--instructions is project-only; global instructions are not changed')
     instructions = base / ('AGENTS.md' if a.agent == 'codex' else 'CLAUDE.md')
@@ -34,7 +36,11 @@ def main():
     if a.dry_run:
         return
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source, target, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    # Keep local project settings, other installed skills and build caches out of the copy.
+    ignored = shutil.ignore_patterns('.git', '.agents', '.codex', '.claude', '.aws',
+                                    '.env', '.env.*', '.venv', 'node_modules', '.next',
+                                    '__pycache__', '*.pyc')
+    shutil.copytree(source, target, ignore=ignored)
     if a.instructions and '<!-- skill-design:start -->' not in text:
         instructions.write_text(text.rstrip() + '\n\n' + RULE, encoding='utf-8')
     print('Installed. Verify discovery in a new agent session.')

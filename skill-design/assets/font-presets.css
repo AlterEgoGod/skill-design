@@ -8,5 +8,13 @@
 [data-design-font="manrope"] { --design-font-sans: "Manrope", system-ui, sans-serif; }
 [data-design-font="medeo"] { --design-font-sans: "Medeo Sans", system-ui, sans-serif; --design-font-mono: "Medeo Mono", ui-monospace, monospace; --design-font-serif: "Medeo Serif", Georgia, serif; --design-font-pixel: "Medeo Pixel", sans-serif; }
 [data-design-font="segoe"] { --design-font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
-[data-design-heading="medeo-serif"] { --design-font-heading: "Medeo Serif", Georgia, serif; }
-[data-design-heading="medeo-pixel"] { --design-font-heading: "Medeo Pixel", sans-serif; }
+/* A stale heading choice cannot leak into a different family.
+   Both optional Medeo heading faces are regular-only. */
+[data-design-font="medeo"][data-design-heading="medeo-serif"] {
+  --design-font-heading: var(--design-font-serif);
+  --design-title-weight: 400;
+}
+[data-design-font="medeo"][data-design-heading="medeo-pixel"] {
+  --design-font-heading: var(--design-font-pixel);
+  --design-title-weight: 400;
+}

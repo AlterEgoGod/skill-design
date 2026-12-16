@@ -6,6 +6,15 @@
   --design-radius-dialog: 24px;
   --design-radius-menu: 18px;
   --design-radius-item: 10px;
+  --design-panel-padding: var(--design-space-6);
+  --design-group-gap: var(--design-space-6);
+  --design-item-gap: var(--design-space-3);
+  --design-title-size: 2rem;
+  --design-title-leading: 1.25;
+  --design-title-weight: 500;
+  --design-shadow-card: 0 8px 24px rgb(0 0 0 / 8%);
+  --design-control-min-height: 3rem;
+  --design-control-padding-x: var(--design-space-5);
 }
 [data-design-style="precise"] {
   --design-radius-control: 8px;
@@ -13,6 +22,15 @@
   --design-radius-dialog: 20px;
   --design-radius-menu: 12px;
   --design-radius-item: 6px;
+  --design-panel-padding: var(--design-space-4);
+  --design-group-gap: var(--design-space-4);
+  --design-item-gap: var(--design-space-2);
+  --design-title-size: var(--design-text-page);
+  --design-title-leading: var(--design-leading-page);
+  --design-title-weight: 600;
+  --design-shadow-card: 0 1px 2px rgb(0 0 0 / 6%);
+  --design-control-min-height: 2.75rem;
+  --design-control-padding-x: var(--design-space-3);
 }
 [data-design-style="expressive"] {
   --design-radius-control: 10px;
@@ -20,7 +38,62 @@
   --design-radius-dialog: 20px;
   --design-radius-menu: 14px;
   --design-radius-item: 7px;
+  --design-panel-padding: var(--design-space-6);
+  --design-group-gap: var(--design-space-8);
+  --design-item-gap: var(--design-space-2);
+  --design-title-size: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
+  --design-title-leading: 1.15;
+  --design-title-weight: 700;
+  --design-shadow-card: none;
+  --design-control-min-height: 3rem;
+  --design-control-padding-x: var(--design-space-6);
 }
+[data-design-style="focused"] {
+  --design-radius-control: 10px;
+  --design-radius-card: 15px;
+  --design-radius-dialog: 24px;
+  --design-radius-menu: 13px;
+  --design-radius-item: 8px;
+  --design-panel-padding: var(--design-space-6);
+  --design-group-gap: var(--design-space-6);
+  --design-item-gap: var(--design-space-2);
+  --design-title-size: 2rem;
+  --design-title-leading: 1.2;
+  --design-title-weight: 600;
+  --design-shadow-card: 0 4px 16px rgb(0 0 0 / 12%);
+  --design-control-min-height: 3.25rem;
+  --design-control-padding-x: var(--design-space-6);
+}
+[data-design-style="compact"] {
+  --design-radius-control: 8px;
+  --design-radius-card: 8px;
+  --design-radius-dialog: 12px;
+  --design-radius-menu: 12px;
+  --design-radius-item: 6px;
+  --design-panel-padding: var(--design-space-4);
+  --design-group-gap: var(--design-space-3);
+  --design-item-gap: var(--design-space-1);
+  --design-title-size: 1.375rem;
+  --design-title-leading: 1.3;
+  --design-title-weight: 600;
+  --design-shadow-card: none;
+  --design-control-min-height: 2.75rem;
+  --design-control-padding-x: var(--design-space-3);
+}
+[data-design-theme="dark"][data-design-style="focused"],
+[data-design-theme="dark"][data-design-style="compact"] {
+  --design-canvas: #1d1d1d;
+  --design-surface: #242323;
+  --design-surface-muted: #272727;
+  --design-surface-raised: #2b2a2a;
+  --design-surface-overlay: #2b2b2b;
+  --design-text: #f3f4f7;
+  --design-text-muted: #b6bfce;
+  --design-border: #414141;
+  --design-control-border: #8695a9;
+}
+
+/* The selected accent and palette are independent of style. */
 [data-design-accent="blue"] {
   --design-accent: #2563eb;
   --design-accent-hover: #225bd8;
@@ -289,31 +362,4 @@
   --design-on-accent: #ffffff;
   --design-accent-soft: #cbced2;
   --design-focus: #1f1e1e;
-}
-
-/* Additional styles. Color and font choices remain independent. */
-[data-design-style="focused"] {
-  --design-radius-control: 10px;
-  --design-radius-card: 15px;
-  --design-radius-dialog: 24px;
-  --design-radius-menu: 13px;
-  --design-radius-item: 8px;
-}
-[data-design-style="compact"] {
-  --design-radius-control: 8px;
-  --design-radius-card: 8px;
-  --design-radius-dialog: 12px;
-  --design-radius-menu: 12px;
-  --design-radius-item: 6px;
-}
-[data-design-theme="dark"]:is([data-design-style="focused"], [data-design-style="compact"]) {
-  --design-canvas: #1d1d1d;
-  --design-surface: #242323;
-  --design-surface-muted: #272727;
-  --design-surface-raised: #2b2a2a;
-  --design-surface-overlay: #2b2b2b;
-  --design-text: #f3f4f7;
-  --design-text-muted: #b6bfce;
-  --design-border: #414141;
-  --design-control-border: #8695a9;
 }

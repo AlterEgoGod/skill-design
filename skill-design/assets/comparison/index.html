@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сравнение стилистик · Skill Design</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../appearance-presets.css">
+  <link rel="stylesheet" href="comparison.css">
+  <script defer src="comparison.js"></script>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <h1>
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <path fill="#285fe5" d="M16 1 31 9 16 17 1 9ZM1 16 6 13.3 16 18.7 26 13.3 31 16 16 24ZM1 23 6 20.3 16 25.7 26 20.3 31 23 16 31Z"/>
+        </svg>
+        Skill Design<span class="sr"> · Сравнение стилистик</span>
+      </h1>
+      <div id="styles" role="group" aria-label="Основная стилистика"></div>
+      <button id="compare" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg>
+        Сравнить
+      </button>
+    </div>
+    <button id="options" aria-controls="toolbar" aria-expanded="false">Тема, цвет и ширина</button>
+    <div class="toolbar" id="toolbar">
+      <label id="other" hidden>Второй вариант <select id="alternative"></select></label>
+      <label>Тема
+        <select id="theme">
+          <option value="light">Светлая</option>
+          <option value="dark">Тёмная</option>
+          <option value="neutral">Серая</option>
+        </select>
+      </label>
+      <div class="colors">Акцент <div id="accents" role="group" aria-label="Акцент"></div></div>
+      <label>Ширина
+        <select id="width">
+          <option value="auto">Авто</option>
+          <option value="768px">До 768 px</option>
+          <option value="390px">До 390 px</option>
+          <option value="320px">До 320 px</option>
+        </select>
+      </label>
+      <button id="download" title="Скачать оформление основного варианта без расходов">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        Скачать настройки
+      </button>
+    </div>
+  </header>
+  <main>
+    <noscript>Для сравнения вариантов включите JavaScript в браузере.</noscript>
+    <div id="previews"></div>
+    <div class="foot">
+      <p>Демонстрационные данные · Расходы хранятся до перезагрузки страницы.</p>
+      <button type="button" id="reset" hidden>Вернуть исходные данные</button>
+    </div>
+    <p id="status" role="status" class="sr"></p>
+  </main>
+  <dialog aria-labelledby="dialog-title">
+    <form novalidate>
+      <h2 id="dialog-title">Новый расход</h2>
+      <p id="available"></p>
+      <label>Категория
+        <select id="category" name="category"></select>
+      </label>
+      <label>Название расхода
+        <input id="description" name="description" required maxlength="70" autofocus aria-describedby="description-error">
+      </label>
+      <span class="error" id="description-error"></span>
+      <label>Сумма в рублях
+        <input id="amount" name="amount" inputmode="numeric" required aria-describedby="amount-error">
+      </label>
+      <span class="error" id="amount-error"></span>
+      <div class="actions">
+        <button type="button" id="cancel">Отмена</button>
+        <button type="submit" class="primary">Добавить расход</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

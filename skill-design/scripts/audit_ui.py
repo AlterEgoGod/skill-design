@@ -68,6 +68,9 @@ def main():
                           const r = await axe.run(document);
                           return {violations:r.violations, incomplete:r.incomplete};
                         }''')
+                        if not isinstance(axe, dict) or not all(
+                                isinstance(axe.get(k), list) for k in ('violations', 'incomplete')):
+                            raise RuntimeError('Invalid axe-core result')
                     name = str(viewport) + '.png'
                     page.screenshot(path=str(args.output / name), full_page=True)
                     report['checks'].append({'width': viewport, 'metrics': metrics,
@@ -78,6 +81,13 @@ def main():
                 browser.close()
     except Exception as exc:
         report['error'] = str(exc)
+    # Count rule results per completed viewport. No axe run is distinct from a clean run.
+    axe_results = [check['axe'] for check in report['checks'] if check['axe'] is not None]
+    axe_counts = {
+        'axe_incomplete_count': sum(len(r['incomplete']) for r in axe_results) if axe_results else None,
+        'axe_violations_count': sum(len(r['violations']) for r in axe_results) if axe_results else None,
+    }
+    report.update(axe_counts)
     try:
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / 'report.json').write_text(json.dumps(report, ensure_ascii=True, indent=2), encoding='utf-8')
@@ -85,11 +95,11 @@ def main():
         print(str(exc), file=sys.stderr)
         return 2
     print(json.dumps({'report': str(args.output / 'report.json'), 'completed': len(report['checks']),
-                      'error': report['error']}))
+                      'error': report['error'], **axe_counts}))
     if report['error']:
         return 2
-    failed = any(c['horizontal_overflow'] or c['page_errors'] or
-                 (c['axe'] and c['axe']['violations']) for c in report['checks'])
+    failed = report['axe_violations_count'] or any(
+        c['horizontal_overflow'] or c['page_errors'] for c in report['checks'])
     return 1 if args.strict and failed else 0
 
 

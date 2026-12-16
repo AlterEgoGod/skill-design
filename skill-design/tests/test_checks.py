@@ -1,10 +1,14 @@
-"""Regression tests for strict contrast and packaged reference links. No dependencies."""
+"""Regression tests for contrast, font coverage and packaged reference links."""
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import unittest
+from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,6 +39,37 @@ class ContrastTests(unittest.TestCase):
 
     def test_invalid_color(self):
         self.assertEqual(self.check('#fff', '#ffffff', 'normal-text').returncode, 2)
+
+
+class FontTests(unittest.TestCase):
+    def check(self, *args, missing=''):
+        # A simulated font supports both alphabets and the ruble sign, but no digits.
+        cmap = set(range(65, 123)) | set(range(0x0400, 0x0500)) | {ord('₽')}
+        library = MagicMock()
+        font = library.TTFont.return_value.__enter__.return_value
+        font.getBestCmap.return_value = cmap.difference(map(ord, missing))
+        font['name'].getDebugName.return_value = 'Fixture'
+        main = runpy.run_path(str(ROOT / 'scripts/check_design.py'))['main']
+        output = StringIO()
+        with patch.dict(sys.modules, {'fontTools.ttLib': library}), redirect_stdout(output), \
+                patch.object(sys, 'argv', ['check_design.py', 'font', 'fixture.ttf', *args]):
+            status = main()
+        return status, json.loads(output.getvalue())['groups']
+
+    def test_symbols_are_optional_unless_required(self):
+        status, groups = self.check()
+        self.assertEqual(status, 0)
+        self.assertNotIn('required', groups)
+        self.assertIn('0', groups['symbols']['missing'])
+        self.assertEqual(self.check('--require-chars', '₽')[0], 0)
+        status, groups = self.check('--require-chars', '₽00№')
+        self.assertEqual(status, 1)
+        self.assertEqual(groups['required'], {'supported': 1, 'total': 3, 'missing': ['0', '№']})
+
+    def test_extra_chars_do_not_replace_alphabets(self):
+        for char in ('Ё', 'A'):
+            with self.subTest(char=char):
+                self.assertEqual(self.check('--require-chars', '₽', missing=char)[0], 1)
 
 
 class PackageTests(unittest.TestCase):

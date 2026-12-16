@@ -23,6 +23,7 @@ def main():
     contrast.add_argument('--require',choices=['normal-text','large-text','non-text'],help='Strict threshold: exit 1 on failure, 0 on pass; without this flag only report.')
     font=commands.add_parser('font')
     font.add_argument('path')
+    font.add_argument('--require-chars', help='Require these characters in addition to the EN and RU alphabets.')
     args=parser.parse_args()
     if args.command=='contrast':
         a,b=sorted([luminance(args.foreground),luminance(args.background)])
@@ -38,16 +39,27 @@ def main():
     except ImportError:
         print('Font inspection requires FontTools; WOFF2 also requires Brotli.',file=sys.stderr)
         return 2
-    groups={'EN':'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz','RU':'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя','symbols':'0123456789₽$€—№'}
+    groups = {
+        'EN': 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+        'RU': 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя',
+        'symbols': '0123456789₽$€—№',
+    }
+    if args.require_chars is not None:
+        groups['required'] = ''.join(dict.fromkeys(args.require_chars))
     try:
         with TTFont(args.path) as data:
-            cmap=data.getBestCmap() or {}
-            result={'family':data['name'].getDebugName(1),'version':data['name'].getDebugName(5),'groups':{k:{'supported':sum(ord(c) in cmap for c in chars),'total':len(chars),'missing':[c for c in chars if ord(c) not in cmap]} for k,chars in groups.items()}}
+            cmap = data.getBestCmap() or {}
+            result = {'family': data['name'].getDebugName(1),
+                      'version': data['name'].getDebugName(5), 'groups': {}}
+            for key, chars in groups.items():
+                missing = [c for c in chars if ord(c) not in cmap]
+                result['groups'][key] = {'supported': len(chars) - len(missing),
+                                         'total': len(chars), 'missing': missing}
     except Exception as error:
         print('Could not inspect font: '+str(error),file=sys.stderr)
         return 2
     print(json.dumps(result,ensure_ascii=True))
-    return 0 if all(result['groups'][k]['supported']==result['groups'][k]['total'] for k in ['EN','RU']) else 1
+    return 1 if any(group['missing'] for key, group in result['groups'].items() if key != 'symbols') else 0
 
 if __name__=='__main__':
     sys.exit(main())
