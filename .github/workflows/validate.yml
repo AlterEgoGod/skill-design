@@ -20,7 +20,7 @@ jobs:
       - run: python skill-design/scripts/install_skill.py --agent codex --scope project --project /tmp/skill-install-check --instructions
       - run: python skill-design/scripts/create_next_example.py /tmp/skill-next-example
   next-example:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
